@@ -52,9 +52,8 @@ services:
 networks:
   ocr-net:
     driver: bridge
-    ipam:
-      config:
-        - subnet: 10.10.2.0/24
+    # Subnet auto-allocated from the daemon's default-address-pools (10.10.0.0/16).
+    # A pinned subnet got grabbed by another stack while OCR was down (2026-11-25).
 
 volumes:
   redis-data:
