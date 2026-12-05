@@ -44,6 +44,8 @@ MODEL_HF_IDS = {
     # Same backend model as Qwen4-35B; post-processed to strip page furniture
     # (running headers/footers) via Docling layout detection. See FURNITURE_STRIP_MODELS.
     "Qwen4-35B-FS": "vision-pool",
+    # Same model with low thinking + the 2026-12-05 optimised prompt (QWEN4_THINK_*).
+    "Qwen4-35B-Think": "vision-pool",
     # Qwen3.8-Next-Flash = LiteLLM chat-big (2026-12-05); same tuned prompt, thinking off.
     "Qwen38-Next-Flash": "chat-big",
     "Qwen38-Next-Flash-FS": "chat-big",
@@ -198,11 +200,19 @@ QWEN35_SYSTEM_PROMPT = (
 INKLING_SYSTEM_PROMPT = 'You are a strict OCR engine. Extract all visible text from the image exactly as it appears, in natural reading order. Output GitHub-flavored Markdown. For ANY tabular data you MUST output a Markdown table delimited with | pipe | characters and a header separator row (e.g. | --- | --- |). Never reproduce table columns using spaces or fixed-width alignment. Output only the main body content found in the image. Do NOT transcribe running headers, running footers, page numbers, or watermarks; omit this repeated page furniture entirely. Do not add interpretation, analysis, commentary, summaries, or insights. Do not add emoji. Do not describe what the image shows. For diagrams, extract only the text labels and annotations that appear in the image. Write ALL mathematical content (equations, formulas, inline variables and expressions) in LaTeX: inline math as $...$ and display equations on their own line as $$...$$. Copy each formula exactly as printed; do not simplify or re-derive it. Rejoin words that are hyphenated only because of a line break (e.g. "exam-\\nple" becomes "example"); keep genuine hyphenated compounds. For multi-column pages, transcribe each column completely from top to bottom before moving to the next column; place figure captions and side boxes after the paragraph they interrupt, never at the start of the page. In tables, put exactly one value in each cell: never merge two adjacent columns into one cell, give every sub-header its own column, and keep each row aligned with its header; for cells that span several rows, repeat the value or leave the cell empty instead of shifting values sideways. Page furniture to omit also includes: copyright and license lines, publisher and journal imprint lines, website URLs and DOIs in margins, citation boxes and "how to cite" or edition/date stamps, repeated organization or department names in letterheads and margins, manufacturer or product footers, document codes and form numbers. If no text is visible, output only: [no text detected]'
 INKLING_USER_PROMPT = 'Extract all text from this image exactly as written. Render every table as a Markdown pipe table.'
 
+# Qwen4-35B-Think: prompt from the 2026-12-05 optimisation (~/ocr-bench/opt, winning_prompts/qwen4-opt2),
+# used with reasoning_effort low + temperature 0. olmOCR-bench (150 docs, 2 runs): 80.0% overall vs 75.3%
+# for Qwen4-35B (math 84.0 vs 77.1, tables 84.2 vs 89.8), ~2.3x slower per page.
+QWEN4_THINK_SYSTEM_PROMPT = 'You are a strict OCR engine. Extract all visible text from the image exactly as it appears, in natural reading order. Output GitHub-flavored Markdown. For ANY tabular data you MUST output a Markdown table delimited with | pipe | characters and a header separator row (e.g. | --- | --- |). Never reproduce table columns using spaces or fixed-width alignment. Write ALL mathematics in LaTeX: inline math between single dollar signs ($x_{1}^{2}$) and display equations between double dollar signs on their own lines ($$ ... $$). Never write math with Unicode symbols, superscript or subscript characters, or plain text; use LaTeX commands such as \\alpha, \\sum, \\int, \\leq, \\mathbb{R}. Transcribe every equation completely and close every $ and $$ you open. Output only the main body content found in the image. Do NOT transcribe running headers, running footers, page numbers, or watermarks: omit any journal or book title, article title, author name, chapter name, date or URL printed in the top or bottom margin of the page. Do not add interpretation, analysis, commentary, summaries, or insights. Do not add emoji. Never describe what the image or a figure shows; for diagrams and figures, output only the text labels that appear in them, then continue with the rest of the page text. If no text is visible, output only: [no text detected]'
+
+QWEN4_THINK_USER_PROMPT = 'Extract all text from this image exactly as written. Render every table as a Markdown pipe table and every formula in LaTeX.'
+
 MODEL_SYSTEM_PROMPTS = {
     "Inkling-2-Mini": INKLING_SYSTEM_PROMPT,
     "Inkling-2-Mini-FS": INKLING_SYSTEM_PROMPT,
     "Qwen4-35B": QWEN36_SYSTEM_PROMPT,
     "Qwen4-35B-FS": QWEN36_SYSTEM_PROMPT,
+    "Qwen4-35B-Think": QWEN4_THINK_SYSTEM_PROMPT,
     "Qwen38-Next-Flash": QWEN36_SYSTEM_PROMPT,
     "Qwen38-Next-Flash-FS": QWEN36_SYSTEM_PROMPT,
     "Qwen35-9B": QWEN35_SYSTEM_PROMPT,
@@ -215,6 +225,7 @@ MODEL_USER_PROMPTS = {
     "Inkling-2-Mini-FS": INKLING_USER_PROMPT,
     "Qwen4-35B": QWEN36_USER_PROMPT,
     "Qwen4-35B-FS": QWEN36_USER_PROMPT,
+    "Qwen4-35B-Think": QWEN4_THINK_USER_PROMPT,
     "Qwen38-Next-Flash": QWEN36_USER_PROMPT,
     "Qwen38-Next-Flash-FS": QWEN36_USER_PROMPT,
     "Qwen35-9B": QWEN36_USER_PROMPT,
@@ -235,6 +246,9 @@ MODEL_SAMPLING = {
     # temp 0.1 (olmOCR-bench tuning, 2026-05-23).
     "Qwen4-35B": {"temperature": 0.0},
     "Qwen4-35B-FS": {"temperature": 0.0},
+    # Low thinking; if a page runs out of tokens or comes back empty, retry once with thinking off.
+    "Qwen4-35B-Think": {"temperature": 0.0, "max_tokens": 16384, "extra_body": {"reasoning_effort": "low"},
+                        "retry_body": {"reasoning_effort": "none"}},
     "Qwen38-Next-Flash": {"temperature": 0.0, "extra_body": {"chat_template_kwargs": {"enable_thinking": False}}},
     "Qwen38-Next-Flash-FS": {"temperature": 0.0, "extra_body": {"chat_template_kwargs": {"enable_thinking": False}}},
     "Inkling-2-Mini": {'temperature': 0.0, 'extra_body': {'reasoning_effort': 'none'}},

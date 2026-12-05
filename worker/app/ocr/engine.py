@@ -1,9 +1,13 @@
 from dataclasses import dataclass, field
 
+import logging
+
 import httpx
 import tenacity
 
 from app.config import settings
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -154,19 +158,39 @@ def ocr_image(
                 payload[k] = sampling[k]
         payload.update(sampling.get("extra_body", {}))
 
-    with httpx.Client(timeout=settings.ocr_timeout_seconds) as client:
-        resp = client.post(
-            f"{vllm_url}/chat/completions",
-            json=payload,
-        )
-        resp.raise_for_status()
-        data = resp.json()
+    def _post(body: dict) -> dict:
+        with httpx.Client(timeout=settings.ocr_timeout_seconds) as client:
+            resp = client.post(f"{vllm_url}/chat/completions", json=body)
+            resp.raise_for_status()
+            return resp.json()
 
-    content = data["choices"][0]["message"]["content"] or ""
+    data = _post(payload)
+    choice = data["choices"][0]
+    content = choice["message"]["content"] or ""
+    usage = dict(data.get("usage", {}))
+
+    # Blank-page fallback: a thinking model can spend the whole token budget reasoning and
+    # return nothing (finish_reason "length", empty content). sampling["retry_body"] names
+    # request fields to change for ONE retry, e.g. thinking off; a None value drops the field.
+    retry_body = (sampling or {}).get("retry_body")
+    if retry_body and (choice.get("finish_reason") == "length" or not content.strip()):
+        logger.warning("OCR %s: empty/length (finish_reason=%s); retrying once with %s",
+                       model_name, choice.get("finish_reason"), retry_body)
+        retry_payload = dict(payload)
+        for k, v in retry_body.items():
+            if v is None:
+                retry_payload.pop(k, None)
+            else:
+                retry_payload[k] = v
+        data = _post(retry_payload)
+        content = data["choices"][0]["message"]["content"] or ""
+        for k, v in data.get("usage", {}).items():
+            if isinstance(v, int):
+                usage[k] = usage.get(k, 0) + v
+
     if post == "html2md":
         content = _html_to_markdown(content)
 
-    usage = data.get("usage", {})
     return OcrResult(
         text=content,
         prompt_tokens=usage.get("prompt_tokens", 0),

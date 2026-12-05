@@ -84,6 +84,14 @@
             <tbody>
                 <tr class="group-row"><td colspan="6">Current GPUs (Blackwell) &amp; CPU</td></tr>
                 <tr>
+                    <td>Qwen4-35B-Think</td>
+                    <td>80.0%</td>
+                    <td>84.2%</td>
+                    <td>65.7%</td>
+                    <td>84.0%</td>
+                    <td>7.2s</td>
+                </tr>
+                <tr>
                     <td>Qwen4-35B-FS&Dagger;</td>
                     <td>78.4%</td>
                     <td>89.8%</td>
@@ -130,6 +138,14 @@
                     <td>61.1%</td>
                     <td>43.8%</td>
                     <td>3.7s</td>
+                </tr>
+                <tr>
+                    <td>Docling+Qwen4&sect;</td>
+                    <td>51.5%</td>
+                    <td>52.0%</td>
+                    <td>35.9%</td>
+                    <td>36.4%</td>
+                    <td>~4s</td>
                 </tr>
                 <tr>
                     <td>Tesseract-FS&Dagger;</td>
@@ -286,7 +302,7 @@
                 </tr>
             </tbody>
         </table>
-        <p class="bench-note">Benchmark: <a href="https://huggingface.co/datasets/allenai/olmOCR-bench" target="_blank" rel="noopener">OlmOCR-Bench</a>, app-faithful run on a 150-document stratified sample (791 tests), 95% CI ±~3%. Columns: <em>Tables</em> = table tests; <em>Text</em> = mean of dense/multi-column/old-scan reading; <em>Math</em> = mean of arXiv &amp; old-scan math. <em>sec/page</em> is median per-page latency (GPU models under load on the shared gateway; Tesseract single-stream on CPU). Qwen3.6-35B, Qwen35-9B, and Qwen35-122B use per-model tuned prompts. Qwen4-35B (served since 2026-12-05, replacing Qwen3.6-35B) and Qwen3.8-Next-Flash run the Qwen3.6-35B tuned prompt unchanged; Inkling-2-Mini uses its own tuned prompt. These three were measured 2026-12-05 as the mean of two runs (spread up to about 2 points). They are weaker than Qwen3.6 on math mainly because they sometimes write formulas as Unicode rather than LaTeX; on the current server Inkling-2-Mini also loops on dot leaders on a few pages. <em>(legacy)</em> rows are kept for reference; those models are no longer served. &Dagger;-FS models have running headers/footers removed via Docling layout detection (a ~2s/doc post-process); it keeps identical tables/math while lifting clean-text accuracy. <strong>*Time measured on legacy Pascal-generation GPUs</strong> (markedly slower); unmarked times are on current Blackwell GPUs (Tesseract on CPU). &dagger;Gemma4-26B/-31B are reasoning models; they must be run with thinking disabled (otherwise they exhaust the token budget and return empty pages). Scored single-stream (parallelism 1) on Pascal; the ~time/page shown is the estimated single-stream service time.</p>
+        <p class="bench-note">Benchmark: <a href="https://huggingface.co/datasets/allenai/olmOCR-bench" target="_blank" rel="noopener">OlmOCR-Bench</a>, app-faithful run on a 150-document stratified sample (791 tests), 95% CI ±~3%. Columns: <em>Tables</em> = table tests; <em>Text</em> = mean of dense/multi-column/old-scan reading; <em>Math</em> = mean of arXiv &amp; old-scan math. <em>sec/page</em> is median per-page latency (GPU models under load on the shared gateway; Tesseract single-stream on CPU). Qwen3.6-35B, Qwen35-9B, and Qwen35-122B use per-model tuned prompts. Qwen4-35B (served since 2026-12-05, replacing Qwen3.6-35B) and Qwen3.8-Next-Flash run the Qwen3.6-35B tuned prompt unchanged; Inkling-2-Mini uses its own tuned prompt. These three were measured 2026-12-05 as the mean of two runs (spread up to about 2 points). They are weaker than Qwen3.6 on math mainly because they sometimes write formulas as Unicode rather than LaTeX; on the current server Inkling-2-Mini also loops on dot leaders on a few pages. &sect;Docling+Qwen4 is Docling Serve's VLM pipeline calling Qwen4-35B page by page (single run, 2026-12-05); it scores well below Qwen4-35B used directly, especially on text and math. <em>(legacy)</em> rows are kept for reference; those models are no longer served. &Dagger;-FS models have running headers/footers removed via Docling layout detection (a ~2s/doc post-process); it keeps identical tables/math while lifting clean-text accuracy. <strong>*Time measured on legacy Pascal-generation GPUs</strong> (markedly slower); unmarked times are on current Blackwell GPUs (Tesseract on CPU). &dagger;Gemma4-26B/-31B are reasoning models; they must be run with thinking disabled (otherwise they exhaust the token budget and return empty pages). Scored single-stream (parallelism 1) on Pascal; the ~time/page shown is the estimated single-stream service time.</p>
     </div>
 </div>
 <script src="/static/app.js?v=16"></script>
