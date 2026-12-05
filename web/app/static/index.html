@@ -84,15 +84,63 @@
             <tbody>
                 <tr class="group-row"><td colspan="6">Current GPUs (Blackwell) &amp; CPU</td></tr>
                 <tr>
-                    <td>Qwen3.6-35B-FS&Dagger;</td>
+                    <td>Qwen4-35B-FS&Dagger;</td>
+                    <td>78.4%</td>
+                    <td>89.8%</td>
+                    <td>65.7%</td>
+                    <td>77.1%</td>
+                    <td>~5s</td>
+                </tr>
+                <tr>
+                    <td>Qwen4-35B</td>
+                    <td>75.3%</td>
+                    <td>89.8%</td>
+                    <td>65.2%</td>
+                    <td>77.1%</td>
+                    <td>3.0s</td>
+                </tr>
+                <tr>
+                    <td>Qwen3.8-Next-Flash-FS&Dagger;</td>
+                    <td>74.3%</td>
+                    <td><strong>93.9%</strong></td>
+                    <td>67.3%</td>
+                    <td>55.6%</td>
+                    <td>~5s</td>
+                </tr>
+                <tr>
+                    <td>Qwen3.8-Next-Flash</td>
+                    <td>72.9%</td>
+                    <td><strong>93.9%</strong></td>
+                    <td>67.7%</td>
+                    <td>55.6%</td>
+                    <td>3.4s</td>
+                </tr>
+                <tr>
+                    <td>Inkling-2-Mini-FS&Dagger;</td>
+                    <td>68.1%</td>
+                    <td>92.7%</td>
+                    <td>60.5%</td>
+                    <td>43.8%</td>
+                    <td>~6s</td>
+                </tr>
+                <tr>
+                    <td>Inkling-2-Mini</td>
+                    <td>63.6%</td>
+                    <td>92.7%</td>
+                    <td>61.1%</td>
+                    <td>43.8%</td>
+                    <td>3.7s</td>
+                </tr>
+                <tr>
+                    <td>Qwen3.6-35B-FS&Dagger; (legacy)</td>
                     <td><strong>80.5%</strong></td>
-                    <td><strong>86.2%</strong></td>
+                    <td>86.2%</td>
                     <td><strong>71.2%</strong></td>
                     <td>82.4%</td>
                     <td>~10s</td>
                 </tr>
                 <tr>
-                    <td>Qwen35-122B-FS&Dagger;</td>
+                    <td>Qwen35-122B-FS&Dagger; (legacy)</td>
                     <td>74.4%</td>
                     <td>84.6%</td>
                     <td>69.0%</td>
@@ -108,7 +156,7 @@
                     <td>~14s</td>
                 </tr>
                 <tr>
-                    <td>Qwen3.6-35B</td>
+                    <td>Qwen3.6-35B (legacy)</td>
                     <td>72.9%</td>
                     <td>86.2%</td>
                     <td>70.2%</td>
@@ -116,7 +164,7 @@
                     <td>8.3s</td>
                 </tr>
                 <tr>
-                    <td>Qwen35-122B</td>
+                    <td>Qwen35-122B (legacy)</td>
                     <td>69.8%</td>
                     <td>84.6%</td>
                     <td>70.2%</td>
@@ -238,9 +286,9 @@
                 </tr>
             </tbody>
         </table>
-        <p class="bench-note">Benchmark: <a href="https://huggingface.co/datasets/allenai/olmOCR-bench" target="_blank" rel="noopener">OlmOCR-Bench</a>, app-faithful run on a 150-document stratified sample (791 tests), 95% CI ±~3%. Columns: <em>Tables</em> = table tests; <em>Text</em> = mean of dense/multi-column/old-scan reading; <em>Math</em> = mean of arXiv &amp; old-scan math. <em>sec/page</em> is median per-page latency (GPU models under load on the shared gateway; Tesseract single-stream on CPU). Qwen3.6-35B, Qwen35-9B, and Qwen35-122B use per-model tuned prompts. &Dagger;Qwen3.6-35B-FS is Qwen3.6-35B with running headers/footers removed via Docling layout detection (a ~2s/doc post-process); it keeps identical tables/math while lifting clean-text accuracy. <strong>*Time measured on legacy Pascal-generation GPUs</strong> (markedly slower); unmarked times are on current Blackwell GPUs (Tesseract on CPU). &dagger;Gemma4-26B/-31B are reasoning models; they must be run with thinking disabled (otherwise they exhaust the token budget and return empty pages). Scored single-stream (parallelism 1) on Pascal; the ~time/page shown is the estimated single-stream service time.</p>
+        <p class="bench-note">Benchmark: <a href="https://huggingface.co/datasets/allenai/olmOCR-bench" target="_blank" rel="noopener">OlmOCR-Bench</a>, app-faithful run on a 150-document stratified sample (791 tests), 95% CI ±~3%. Columns: <em>Tables</em> = table tests; <em>Text</em> = mean of dense/multi-column/old-scan reading; <em>Math</em> = mean of arXiv &amp; old-scan math. <em>sec/page</em> is median per-page latency (GPU models under load on the shared gateway; Tesseract single-stream on CPU). Qwen3.6-35B, Qwen35-9B, and Qwen35-122B use per-model tuned prompts. Qwen4-35B (served since 2026-12-05, replacing Qwen3.6-35B) and Qwen3.8-Next-Flash run the Qwen3.6-35B tuned prompt unchanged; Inkling-2-Mini uses its own tuned prompt. These three were measured 2026-12-05 as the mean of two runs (spread up to about 2 points). They are weaker than Qwen3.6 on math mainly because they sometimes write formulas as Unicode rather than LaTeX; on the current server Inkling-2-Mini also loops on dot leaders on a few pages. <em>(legacy)</em> rows are kept for reference; those models are no longer served. &Dagger;-FS models have running headers/footers removed via Docling layout detection (a ~2s/doc post-process); it keeps identical tables/math while lifting clean-text accuracy. <strong>*Time measured on legacy Pascal-generation GPUs</strong> (markedly slower); unmarked times are on current Blackwell GPUs (Tesseract on CPU). &dagger;Gemma4-26B/-31B are reasoning models; they must be run with thinking disabled (otherwise they exhaust the token budget and return empty pages). Scored single-stream (parallelism 1) on Pascal; the ~time/page shown is the estimated single-stream service time.</p>
     </div>
 </div>
-<script src="/static/app.js?v=14"></script>
+<script src="/static/app.js?v=16"></script>
 </body>
 </html>

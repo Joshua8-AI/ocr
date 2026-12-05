@@ -44,7 +44,7 @@ def ocr_docling(filepath: str, docling_url: str, use_vlm: bool = False) -> OcrRe
                     # spew `. . . .` until they hit max_tokens, which surfaces
                     # here as a partial_success -> "Docling conversion failed".
                     # max_tokens alone does not fix it; frequency_penalty does.
-                    # Keep in sync with the qwen36 preset in docling-service.
+                    # Keep in sync with the qwen4 preset in docling-service.
                     "frequency_penalty": 0.3,
                 },
                 "timeout": 300,

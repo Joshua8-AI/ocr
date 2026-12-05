@@ -39,10 +39,17 @@ MODEL_HF_IDS = {
     "Qwen35-9B-FS": "qwen3.5:9b",  # 9B + Docling furniture-strip (see FURNITURE_STRIP_MODELS)
     "Qwen35-122B": "qwen3.5-122b",
     "Qwen35-122B-FS": "qwen3.5-122b",  # 122B + Docling furniture-strip (see FURNITURE_STRIP_MODELS)
-    "Qwen3.6-35B": "qwen3.6-35b",
-    # Same backend model as Qwen3.6-35B; post-processed to strip page furniture
+    # 2026-12-05: Qwen4-35B (Elise) via vision-pool replaced Qwen3.6-35B (qwen3.6-35b, retired).
+    "Qwen4-35B": "vision-pool",
+    # Same backend model as Qwen4-35B; post-processed to strip page furniture
     # (running headers/footers) via Docling layout detection. See FURNITURE_STRIP_MODELS.
-    "Qwen3.6-35B-FS": "qwen3.6-35b",
+    "Qwen4-35B-FS": "vision-pool",
+    # Qwen3.8-Next-Flash = LiteLLM chat-big (2026-12-05); same tuned prompt, thinking off.
+    "Qwen38-Next-Flash": "chat-big",
+    "Qwen38-Next-Flash-FS": "chat-big",
+    # Inkling 2 Mini = LiteLLM chat-dense (2026-12-05); own tuned prompt, reasoning off.
+    "Inkling-2-Mini": "chat-dense",
+    "Inkling-2-Mini-FS": "chat-dense",
     "Gemma4-12B": "gemma4:12b",
     "Gemma4-26B": "gemma4:26b",
     "Gemma4-31B": "gemma4:31b",
@@ -136,7 +143,8 @@ MODEL_PROMPTS = {
     "OvisOCR2": OVISOCR_PROMPT,
 }
 
-# Tuned general-VLM prompt for Qwen3.6-35B. With the default shared prompt the
+# Tuned general-VLM prompt, tuned on Qwen3.6-35B and used unchanged for Qwen4-35B
+# since 2026-12-05 (olmOCR-bench app-faithful rerun on Qwen4 in ~/ocr-bench/results). With the default shared prompt the
 # 35B space-aligns tables (unparseable) and pads output with page furniture. This
 # prompt + temperature 0 lifted it from 56.3% to 72.9% Overall on olmOCR-bench
 # (150-doc sample, 2026-05-23) — see results/prompt_iter_log.md. It is *not*
@@ -185,17 +193,30 @@ QWEN35_SYSTEM_PROMPT = (
 
 # Per-model general-VLM prompt overrides (system + user instruction). Models not
 # listed fall back to engine.ocr_image's default OCR_SYSTEM_PROMPT + generic line.
+# Tuned prompt for Inkling 2 Mini (LiteLLM chat-dense), from the olmOCR-bench hill-climb:
+# ~/ocr-bench/winning_prompts/blog-inkling-D.{sys,usr}.txt. Keep in sync.
+INKLING_SYSTEM_PROMPT = 'You are a strict OCR engine. Extract all visible text from the image exactly as it appears, in natural reading order. Output GitHub-flavored Markdown. For ANY tabular data you MUST output a Markdown table delimited with | pipe | characters and a header separator row (e.g. | --- | --- |). Never reproduce table columns using spaces or fixed-width alignment. Output only the main body content found in the image. Do NOT transcribe running headers, running footers, page numbers, or watermarks; omit this repeated page furniture entirely. Do not add interpretation, analysis, commentary, summaries, or insights. Do not add emoji. Do not describe what the image shows. For diagrams, extract only the text labels and annotations that appear in the image. Write ALL mathematical content (equations, formulas, inline variables and expressions) in LaTeX: inline math as $...$ and display equations on their own line as $$...$$. Copy each formula exactly as printed; do not simplify or re-derive it. Rejoin words that are hyphenated only because of a line break (e.g. "exam-\\nple" becomes "example"); keep genuine hyphenated compounds. For multi-column pages, transcribe each column completely from top to bottom before moving to the next column; place figure captions and side boxes after the paragraph they interrupt, never at the start of the page. In tables, put exactly one value in each cell: never merge two adjacent columns into one cell, give every sub-header its own column, and keep each row aligned with its header; for cells that span several rows, repeat the value or leave the cell empty instead of shifting values sideways. Page furniture to omit also includes: copyright and license lines, publisher and journal imprint lines, website URLs and DOIs in margins, citation boxes and "how to cite" or edition/date stamps, repeated organization or department names in letterheads and margins, manufacturer or product footers, document codes and form numbers. If no text is visible, output only: [no text detected]'
+INKLING_USER_PROMPT = 'Extract all text from this image exactly as written. Render every table as a Markdown pipe table.'
+
 MODEL_SYSTEM_PROMPTS = {
-    "Qwen3.6-35B": QWEN36_SYSTEM_PROMPT,
-    "Qwen3.6-35B-FS": QWEN36_SYSTEM_PROMPT,
+    "Inkling-2-Mini": INKLING_SYSTEM_PROMPT,
+    "Inkling-2-Mini-FS": INKLING_SYSTEM_PROMPT,
+    "Qwen4-35B": QWEN36_SYSTEM_PROMPT,
+    "Qwen4-35B-FS": QWEN36_SYSTEM_PROMPT,
+    "Qwen38-Next-Flash": QWEN36_SYSTEM_PROMPT,
+    "Qwen38-Next-Flash-FS": QWEN36_SYSTEM_PROMPT,
     "Qwen35-9B": QWEN35_SYSTEM_PROMPT,
     "Qwen35-9B-FS": QWEN35_SYSTEM_PROMPT,
     "Qwen35-122B": QWEN35_SYSTEM_PROMPT,
     "Qwen35-122B-FS": QWEN35_SYSTEM_PROMPT,
 }
 MODEL_USER_PROMPTS = {
-    "Qwen3.6-35B": QWEN36_USER_PROMPT,
-    "Qwen3.6-35B-FS": QWEN36_USER_PROMPT,
+    "Inkling-2-Mini": INKLING_USER_PROMPT,
+    "Inkling-2-Mini-FS": INKLING_USER_PROMPT,
+    "Qwen4-35B": QWEN36_USER_PROMPT,
+    "Qwen4-35B-FS": QWEN36_USER_PROMPT,
+    "Qwen38-Next-Flash": QWEN36_USER_PROMPT,
+    "Qwen38-Next-Flash-FS": QWEN36_USER_PROMPT,
     "Qwen35-9B": QWEN36_USER_PROMPT,
     "Qwen35-9B-FS": QWEN36_USER_PROMPT,
     "Qwen35-122B": QWEN36_USER_PROMPT,
@@ -212,8 +233,12 @@ MODEL_SAMPLING = {
     },
     # Greedy decoding scored higher and removed the run-to-run variance seen at
     # temp 0.1 (olmOCR-bench tuning, 2026-05-23).
-    "Qwen3.6-35B": {"temperature": 0.0},
-    "Qwen3.6-35B-FS": {"temperature": 0.0},
+    "Qwen4-35B": {"temperature": 0.0},
+    "Qwen4-35B-FS": {"temperature": 0.0},
+    "Qwen38-Next-Flash": {"temperature": 0.0, "extra_body": {"chat_template_kwargs": {"enable_thinking": False}}},
+    "Qwen38-Next-Flash-FS": {"temperature": 0.0, "extra_body": {"chat_template_kwargs": {"enable_thinking": False}}},
+    "Inkling-2-Mini": {'temperature': 0.0, 'extra_body': {'reasoning_effort': 'none'}},
+    "Inkling-2-Mini-FS": {'temperature': 0.0, 'extra_body': {'reasoning_effort': 'none'}},
     "Qwen35-9B": {"temperature": 0.0},
     "Qwen35-9B-FS": {"temperature": 0.0},
     "Qwen35-122B": {"temperature": 0.0},
@@ -251,7 +276,7 @@ DOCLING_MODELS = {"Docling": False, "Docling-VLM": True}  # value = use_vlm flag
 # headers/footers using Docling's furniture detection (settings.docling_url).
 # These OCR exactly like their base model, then drop page furniture the prompt
 # can't reliably suppress. olmOCR-bench: Qwen3.6-35B 72.3% -> 80.9% Overall.
-FURNITURE_STRIP_MODELS = {"Qwen3.6-35B-FS", "Qwen35-9B-FS", "Qwen35-122B-FS", "Tesseract-FS"}
+FURNITURE_STRIP_MODELS = {"Qwen4-35B-FS", "Qwen38-Next-Flash-FS", "Inkling-2-Mini-FS", "Qwen35-9B-FS", "Qwen35-122B-FS", "Tesseract-FS"}
 
 
 def _resolve_model_id(model_name: str) -> str:

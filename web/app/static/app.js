@@ -28,7 +28,7 @@ async function loadConfig() {
     } catch (e) { /* defaults */ }
 
     // Determine the default selection: last-used wins, else the app default
-    const APP_DEFAULT = "Qwen3.6-35B-FS";
+    const APP_DEFAULT = "Qwen4-35B-FS";
     const lastModel = localStorage.getItem("ocr_last_model");
     const modelKeys = appConfig.models.map((m) => m.key);
     const defaultModel = (lastModel && modelKeys.includes(lastModel))
