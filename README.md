@@ -33,14 +33,18 @@ instances you run yourself.
 | `DeepSeek-OCR`        | DeepSeek-OCR (3B); "Convert the document to markdown." |
 | `dots-ocr`            | rednote dots.ocr (2B); emits HTML, converted to markdown |
 | `Nanonets-OCR2`       | Nanonets-OCR2 (3B); markdown + HTML tables, converted to markdown |
-| `Qwen35-9B`           | Qwen 3.5 9B (general VLM w/ OCR system prompt)        |
-| `Qwen35-122B`         | Qwen 3.5 122B A10B (general VLM w/ OCR system prompt) |
 | `Qwen4-35B`           | Qwen4 35B A3B via LiteLLM vision-pool (general VLM w/ OCR system prompt; replaced Qwen3.6-35B 2026-12-05) |
+| `Qwen38-Next-Flash`   | Qwen3.8-Next-Flash via LiteLLM chat-big (same prompt, thinking off) |
+| `Inkling-2-Mini`      | Inkling 2 Mini via LiteLLM chat-dense (own tuned prompt, reasoning off) |
 | `Gemma4-26B`          | Gemma 4 26B A4B (general VLM w/ OCR system prompt)    |
 | `Gemma4-31B`          | Gemma 4 31B (general VLM w/ OCR system prompt)        |
 | `Gemma4-E4B`          | Gemma 4 E4B (general VLM w/ OCR system prompt)        |
 | `Docling`             | Docling Serve, standard (layout-based) pipeline       |
 | `Docling-VLM`         | Docling Serve, VLM pipeline (calls a Qwen endpoint)   |
+
+Each VLM key above also has an `-FS` variant (e.g. `Qwen4-35B-FS`) that strips running
+headers/footers with Docling layout detection. Qwen35-9B, Qwen35-122B and Gemma4-12B are
+still defined in the worker for reference but are no longer offered (2026-12-05).
 
 Any model whose `/health` check fails at app startup is hidden from the UI, so
 you only need to list the models you actually run.
