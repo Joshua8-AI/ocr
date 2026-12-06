@@ -34,14 +34,18 @@ instances you run yourself.
 | `dots-ocr`            | rednote dots.ocr (2B); emits HTML, converted to markdown |
 | `Nanonets-OCR2`       | Nanonets-OCR2 (3B); markdown + HTML tables, converted to markdown |
 | `Qwen4-35B`           | Qwen4 35B A3B via LiteLLM vision-pool (general VLM w/ OCR system prompt; replaced Qwen3.6-35B 2026-12-05) |
+| `Qwen4-35B-Think`     | Same model with low thinking and its own optimised prompt: better math (LaTeX), about 2x slower per page, slightly weaker tables. A page that runs out of tokens or comes back empty is retried once with thinking off |
 | `Qwen38-Next-Flash`   | Qwen3.8-Next-Flash via LiteLLM chat-big (same prompt, thinking off) |
 | `Inkling-2-Mini`      | Inkling 2 Mini via LiteLLM chat-dense (own tuned prompt, reasoning off) |
 | `Docling`             | Docling Serve, standard (layout-based) pipeline       |
 | `Docling-VLM`         | Docling Serve, VLM pipeline (calls a Qwen endpoint)   |
 
-Each VLM key above also has an `-FS` variant (e.g. `Qwen4-35B-FS`) that strips running
-headers/footers with Docling layout detection. Qwen35-9B, Qwen35-122B and the Gemma4 models
+Each VLM key above except `Qwen4-35B-Think` also has an `-FS` variant (e.g. `Qwen4-35B-FS`) that strips running
+headers/footers with Docling layout detection (Think's prompt already omits them). Qwen35-9B, Qwen35-122B and the Gemma4 models
 (12B, 26B, 31B, E4B) are still defined in the worker for reference but are no longer offered (2026-12-05).
+
+PDF pages that already carry a text layer and no images are taken from that text layer
+directly; the selected model only reads scanned pages and pages with images.
 
 Any model whose `/health` check fails at app startup is hidden from the UI, so
 you only need to list the models you actually run.
