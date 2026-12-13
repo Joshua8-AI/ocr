@@ -60,7 +60,8 @@ MODEL_HF_IDS = {
     "DeepSeek-OCR": "deepseek-ocr:3b",
     "dots-ocr": "dots-ocr:2b",
     "Nanonets-OCR2": "nanonets-ocr2:3b",
-    "PaddleOCR-VL": "paddleocr-vl:1b",
+    # 2026-12-12: PaddleOCR-VL-1.8 (gateway alias paddleocr-vl:1b already routed here).
+    "PaddleOCR-VL": "paddleocr-vl1.8:1b",
     "OvisOCR2": "ovisocr2:0.8b",
 }
 
@@ -104,7 +105,8 @@ DOTS_OCR_PROMPT = "Extract the text content from this image."
 # PaddleOCR-VL (Baidu, ~0.9B NaViT+ERNIE) is a task-specific OCR fine-tune. Its
 # documented text-recognition trigger is the bare "OCR:" prompt (no system prompt,
 # image-first); it returns clean reading-order text/markdown directly, so no
-# html2md post-process. Verified against the gateway (paddleocr-vl:1b) 2026-06-07.
+# html2md post-process. Verified against the gateway (paddleocr-vl:1b) 2026-06-07;
+# re-checked on PaddleOCR-VL-1.8 (paddleocr-vl1.8:1b) 2026-12-12 with the same prompt.
 # LIMITATION: "OCR:" is plain reading-order text only — tables come out flattened
 # (no pipe structure). PaddleOCR-VL's table/formula/chart prompts ("Table
 # Recognition:", etc.) are meant to run inside PaddleOCR's layout pipeline (detect

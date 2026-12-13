@@ -30,7 +30,7 @@ DISPLAY_NAMES = {
     "DeepSeek-OCR": "DeepSeek-OCR",
     "dots-ocr": "dots.ocr",
     "Nanonets-OCR2": "Nanonets-OCR2",
-    "PaddleOCR-VL": "PaddleOCR-VL",
+    "PaddleOCR-VL": "PaddleOCR-VL-1.8",
     "OvisOCR2": "OvisOCR2",
 }
 
