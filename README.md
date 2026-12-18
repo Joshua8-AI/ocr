@@ -30,7 +30,6 @@ instances you run yourself.
 | `GLM-OCR`             | ZAI's GLM-OCR on vLLM                                 |
 | `OlmOCR2`             | AllenAI's olmOCR 2 (7B) native OCR model on vLLM      |
 | `Chandra`             | Datalab's Chandra (5B) OCR; emits HTML, converted to markdown |
-| `DeepSeek-OCR`        | DeepSeek-OCR (3B); "Convert the document to markdown." |
 | `dots-ocr`            | rednote dots.ocr (2B); emits HTML, converted to markdown |
 | `Nanonets-OCR2`       | Nanonets-OCR2 (3B); markdown + HTML tables, converted to markdown |
 | `Qwen4-35B`           | Qwen4 35B A3B via LiteLLM vision-pool (general VLM w/ OCR system prompt; replaced Qwen3.6-35B 2026-12-05) |
@@ -42,7 +41,8 @@ instances you run yourself.
 
 Each VLM key above except `Qwen4-35B-Think` also has an `-FS` variant (e.g. `Qwen4-35B-FS`) that strips running
 headers/footers with Docling layout detection (Think's prompt already omits them). Qwen35-9B, Qwen35-122B and the Gemma4 models
-(12B, 26B, 31B, E4B) are still defined in the worker for reference but are no longer offered (2026-12-05).
+(12B, 26B, 31B, E4B) are still defined in the worker for reference but are no longer offered (2026-12-05);
+likewise DeepSeek-OCR, whose backend was removed from the gateway (2026-12-18).
 
 PDF pages that already carry a text layer and no images are taken from that text layer
 directly; the selected model only reads scanned pages and pages with images.
