@@ -84,44 +84,36 @@
             <tbody>
                 <tr class="group-row"><td colspan="6">Current GPUs (Blackwell) &amp; CPU</td></tr>
                 <tr>
-                    <td>Qwen4-35B-Think</td>
-                    <td>80.0%</td>
-                    <td>84.2%</td>
-                    <td>65.7%</td>
-                    <td>84.0%</td>
-                    <td>7.2s</td>
-                </tr>
-                <tr>
-                    <td>Qwen4-35B-FS&Dagger;</td>
-                    <td>78.4%</td>
-                    <td>89.8%</td>
-                    <td>65.7%</td>
-                    <td>77.1%</td>
+                    <td>Glimmer-1.5-30B-FS&Dagger;</td>
+                    <td>79.9%</td>
+                    <td>81.7%</td>
+                    <td>69.6%</td>
+                    <td>86.5%</td>
                     <td>~5s</td>
                 </tr>
                 <tr>
-                    <td>Qwen4-35B</td>
-                    <td>75.3%</td>
-                    <td>89.8%</td>
-                    <td>65.2%</td>
-                    <td>77.1%</td>
+                    <td>Glimmer-1.5-30B</td>
+                    <td>79.2%</td>
+                    <td>81.7%</td>
+                    <td>71.2%</td>
+                    <td>86.5%</td>
                     <td>3.0s</td>
                 </tr>
                 <tr>
-                    <td>Qwen3.8-Next-Flash-FS&Dagger;</td>
-                    <td>74.3%</td>
-                    <td><strong>93.9%</strong></td>
-                    <td>67.3%</td>
-                    <td>55.6%</td>
-                    <td>~5s</td>
+                    <td>Mistral5-Nano-FS&Dagger;</td>
+                    <td>78.2%</td>
+                    <td>86.6%</td>
+                    <td>61.0%</td>
+                    <td>83.5%</td>
+                    <td>~12s</td>
                 </tr>
                 <tr>
-                    <td>Qwen3.8-Next-Flash</td>
-                    <td>72.9%</td>
-                    <td><strong>93.9%</strong></td>
-                    <td>67.7%</td>
-                    <td>55.6%</td>
-                    <td>3.4s</td>
+                    <td>Mistral5-Nano</td>
+                    <td>78.0%</td>
+                    <td>86.6%</td>
+                    <td>61.8%</td>
+                    <td>83.5%</td>
+                    <td>9.8s</td>
                 </tr>
                 <tr>
                     <td>Inkling-2-Mini-FS&Dagger;</td>
@@ -140,12 +132,12 @@
                     <td>3.7s</td>
                 </tr>
                 <tr>
-                    <td>Docling+Qwen4&sect;</td>
-                    <td>51.5%</td>
-                    <td>52.0%</td>
-                    <td>35.9%</td>
-                    <td>36.4%</td>
-                    <td>~4s</td>
+                    <td>Docling+Glimmer&sect;</td>
+                    <td>59.1%</td>
+                    <td>60.2%</td>
+                    <td>45.7%</td>
+                    <td>44.0%</td>
+                    <td>~6s</td>
                 </tr>
                 <tr>
                     <td>Tesseract-FS&Dagger;</td>
@@ -173,12 +165,44 @@
                     <td>~10s</td>
                 </tr>
                 <tr>
+                    <td>Qwen4-35B-Think (Pascal)&#8224;&#8224;</td>
+                    <td>80.0%</td>
+                    <td>84.2%</td>
+                    <td>65.7%</td>
+                    <td>84.0%</td>
+                    <td>~90s*</td>
+                </tr>
+                <tr>
+                    <td>Qwen4-35B-FS&Dagger; (Pascal)&#8224;&#8224;</td>
+                    <td>78.4%</td>
+                    <td>89.8%</td>
+                    <td>65.7%</td>
+                    <td>77.1%</td>
+                    <td>~20s*</td>
+                </tr>
+                <tr>
+                    <td>Qwen4-35B (Pascal)&#8224;&#8224;</td>
+                    <td>75.3%</td>
+                    <td>89.8%</td>
+                    <td>65.2%</td>
+                    <td>77.1%</td>
+                    <td>18s*</td>
+                </tr>
+                <tr>
                     <td>Qwen35-122B-FS&Dagger; (legacy)</td>
                     <td>74.4%</td>
                     <td>84.6%</td>
                     <td>69.0%</td>
                     <td>59.7%</td>
                     <td>~24s</td>
+                </tr>
+                <tr>
+                    <td>Qwen3.8-Next-Flash-FS&Dagger; (Pascal)&#8224;&#8224;</td>
+                    <td>74.3%</td>
+                    <td><strong>93.9%</strong></td>
+                    <td>67.3%</td>
+                    <td>55.6%</td>
+                    <td>~38s*</td>
                 </tr>
                 <tr>
                     <td>Qwen35-9B-FS&Dagger;</td>
@@ -197,20 +221,20 @@
                     <td>8.3s</td>
                 </tr>
                 <tr>
+                    <td>Qwen3.8-Next-Flash (Pascal)&#8224;&#8224;</td>
+                    <td>72.9%</td>
+                    <td><strong>93.9%</strong></td>
+                    <td>67.7%</td>
+                    <td>55.6%</td>
+                    <td>36s*</td>
+                </tr>
+                <tr>
                     <td>Qwen35-122B (legacy)</td>
                     <td>69.8%</td>
                     <td>84.6%</td>
                     <td>70.2%</td>
                     <td>59.7%</td>
                     <td>22s</td>
-                </tr>
-                <tr>
-                    <td>Qwen35-9B</td>
-                    <td>67.4%</td>
-                    <td>83.7%</td>
-                    <td>66.9%</td>
-                    <td>65.3%</td>
-                    <td>12s</td>
                 </tr>
                 <tr>
                     <td>GLM-OCR</td>
@@ -235,6 +259,14 @@
                     <td>54.7%</td>
                     <td>62.4%</td>
                     <td>206s*</td>
+                </tr>
+                <tr>
+                    <td>Qwen35-9B</td>
+                    <td>67.4%</td>
+                    <td>83.7%</td>
+                    <td>66.9%</td>
+                    <td>65.3%</td>
+                    <td>12s</td>
                 </tr>
                 <tr>
                     <td>DeepSeek-OCR (legacy)</td>
@@ -277,6 +309,14 @@
                     <td>35s*</td>
                 </tr>
                 <tr>
+                    <td>Docling+Qwen4&sect; (legacy)</td>
+                    <td>51.5%</td>
+                    <td>52.0%</td>
+                    <td>35.9%</td>
+                    <td>36.4%</td>
+                    <td>~4s</td>
+                </tr>
+                <tr>
                     <td>Chandra</td>
                     <td>49.0%</td>
                     <td>75.6%</td>
@@ -310,9 +350,9 @@
                 </tr>
             </tbody>
         </table>
-        <p class="bench-note">Benchmark: <a href="https://huggingface.co/datasets/allenai/olmOCR-bench" target="_blank" rel="noopener">OlmOCR-Bench</a>, app-faithful run on a 150-document stratified sample (791 tests), 95% CI ±~3%. Columns: <em>Tables</em> = table tests; <em>Text</em> = mean of dense/multi-column/old-scan reading; <em>Math</em> = mean of arXiv &amp; old-scan math. <em>sec/page</em> is median per-page latency (GPU models under load on the shared gateway; Tesseract single-stream on CPU). Qwen3.6-35B, Qwen35-9B, and Qwen35-122B use per-model tuned prompts. Qwen4-35B (served since 2026-12-05, replacing Qwen3.6-35B) and Qwen3.8-Next-Flash run the Qwen3.6-35B tuned prompt unchanged; Inkling-2-Mini uses its own tuned prompt. Qwen4-35B-Think is Qwen4-35B with low thinking and a prompt optimised for it on 2026-12-05 (LaTeX math, figure labels only, headers/footers omitted); mean of two runs, with a page that runs out of tokens retried once with thinking off. These three were measured 2026-12-05 as the mean of two runs (spread up to about 2 points). They are weaker than Qwen3.6 on math mainly because they sometimes write formulas as Unicode rather than LaTeX; on the current server Inkling-2-Mini also loops on dot leaders on a few pages. &sect;Docling+Qwen4 is Docling Serve's VLM pipeline calling Qwen4-35B page by page (single run, 2026-12-05); it scores well below Qwen4-35B used directly, especially on text and math. <em>(legacy)</em> rows are kept for reference; those models are no longer served. &Dagger;-FS models have running headers/footers removed via Docling layout detection (a ~2s/doc post-process); it keeps identical tables/math while lifting clean-text accuracy. <strong>*Time measured on legacy Pascal-generation GPUs</strong> (markedly slower); unmarked times are on current Blackwell GPUs (Tesseract on CPU). &dagger;Gemma4-26B/-31B are reasoning models; they must be run with thinking disabled (otherwise they exhaust the token budget and return empty pages). Scored single-stream (parallelism 1) on Pascal; the ~time/page shown is the estimated single-stream service time. &para;PaddleOCR-VL-1.8 (measured 2026-12-12) is run on whole pages with its plain &ldquo;OCR:&rdquo; prompt, which returns tables as plain text with no table structure, hence the near-zero Tables score; its math is strong.</p>
+        <p class="bench-note">Benchmark: <a href="https://huggingface.co/datasets/allenai/olmOCR-bench" target="_blank" rel="noopener">OlmOCR-Bench</a>, app-faithful run on a 150-document stratified sample (791 tests), 95% CI ±~3%. Columns: <em>Tables</em> = table tests; <em>Text</em> = mean of dense/multi-column/old-scan reading; <em>Math</em> = mean of arXiv &amp; old-scan math. <em>sec/page</em> is median per-page latency (GPU models under load on the shared gateway; Tesseract single-stream on CPU). Glimmer-1.5-30B (LiteLLM vision-pool) and Mistral5-Nano (chat-big) were measured 2026-12-19 as the mean of two runs (spread under 1 point), both with the LaTeX-math OCR prompt first tuned for Qwen4-35B-Think: Glimmer with reasoning off, Mistral5-Nano with low reasoning (its reasoning cannot be switched off, hence its slower pages; at its default effort it scored 70.2%). &sect;Docling+Glimmer is Docling Serve's VLM pipeline calling vision-pool page by page (single run, 2026-12-19); Docling+Qwen4 (2026-12-05) is the same pipeline on the retired Qwen4 backend. Qwen3.6-35B, Qwen35-9B, and Qwen35-122B use per-model tuned prompts; Qwen4-35B and Qwen3.8-Next-Flash run the Qwen3.6-35B tuned prompt unchanged; Inkling-2-Mini uses its own tuned prompt. &#8224;&#8224;Qwen4-35B, Qwen4-35B-Think and Qwen3.8-Next-Flash moved on 2026-12-19 from the fast servers to a legacy Pascal server (llama.cpp): their scores are from the 2026-12-05 runs on the fast servers (mean of two runs) and were not re-measured; their times are re-measured single-stream on the Pascal server, excluding the cold model load. Qwen4-35B-Think uses low thinking, with a page that runs out of tokens retried once with thinking off. <em>(legacy)</em> rows are kept for reference; those models are no longer offered. &Dagger;-FS models have running headers/footers removed via Docling layout detection (a ~2s/doc post-process); it keeps identical tables/math while lifting clean-text accuracy. <strong>*Time measured on legacy Pascal-generation GPUs</strong> (markedly slower); unmarked times are on current Blackwell GPUs (Tesseract on CPU). &dagger;Gemma4-26B/-31B are reasoning models; they must be run with thinking disabled (otherwise they exhaust the token budget and return empty pages). Scored single-stream (parallelism 1) on Pascal; the ~time/page shown is the estimated single-stream service time. &para;PaddleOCR-VL-1.8 (measured 2026-12-12) is run on whole pages with its plain &ldquo;OCR:&rdquo; prompt, which returns tables as plain text with no table structure, hence the near-zero Tables score; its math is strong.</p>
     </div>
 </div>
-<script src="/static/app.js?v=16"></script>
+<script src="/static/app.js?v=17"></script>
 </body>
 </html>

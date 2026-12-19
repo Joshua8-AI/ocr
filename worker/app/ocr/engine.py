@@ -158,8 +158,11 @@ def ocr_image(
                 payload[k] = sampling[k]
         payload.update(sampling.get("extra_body", {}))
 
+    # sampling["timeout"] overrides the client timeout for slow backends (legacy Pascal servers).
+    timeout = (sampling or {}).get("timeout", settings.ocr_timeout_seconds)
+
     def _post(body: dict) -> dict:
-        with httpx.Client(timeout=settings.ocr_timeout_seconds) as client:
+        with httpx.Client(timeout=timeout) as client:
             resp = client.post(f"{vllm_url}/chat/completions", json=body)
             resp.raise_for_status()
             return resp.json()

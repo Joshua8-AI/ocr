@@ -32,15 +32,17 @@ instances you run yourself.
 | `Chandra`             | Datalab's Chandra (5B) OCR; emits HTML, converted to markdown |
 | `dots-ocr`            | rednote dots.ocr (2B); emits HTML, converted to markdown |
 | `Nanonets-OCR2`       | Nanonets-OCR2 (3B); markdown + HTML tables, converted to markdown |
-| `Qwen4-35B`           | Qwen4 35B A3B via LiteLLM vision-pool (general VLM w/ OCR system prompt; replaced Qwen3.6-35B 2026-12-05) |
-| `Qwen4-35B-Think`     | Same model with low thinking and its own optimised prompt: better math (LaTeX), about 2x slower per page, slightly weaker tables. A page that runs out of tokens or comes back empty is retried once with thinking off |
-| `Qwen38-Next-Flash`   | Qwen3.8-Next-Flash via LiteLLM chat-big (same prompt, thinking off) |
+| `Glimmer-1.5-30B`     | Glimmer 1.5 30B via LiteLLM vision-pool (general VLM, reasoning off, LaTeX-math OCR prompt; 2026-12-19) |
+| `Mistral5-Nano`       | Mistral5-nano via LiteLLM chat-big (general VLM; its reasoning cannot be switched off, so it is slower; 2026-12-19) |
+| `Qwen4-35B`           | Legacy: Qwen4 35B A3B via LiteLLM `qwen4-35b-xeon`, the old xeon llama.cpp server (Pascal GPU, markedly slower) |
+| `Qwen4-35B-Think`     | Legacy: the same xeon Qwen4 with low thinking and the LaTeX-math prompt (about 50 s/page). A page that runs out of tokens or comes back empty is retried once with thinking off |
+| `Qwen38-Next-Flash`   | Legacy: Qwen3.8-Next-Flash via LiteLLM `qwen3.8-next-llamacpp` on the same xeon server (thinking off) |
 | `Inkling-2-Mini`      | Inkling 2 Mini via LiteLLM chat-dense (own tuned prompt, reasoning off) |
 | `Docling`             | Docling Serve, standard (layout-based) pipeline       |
-| `Docling-VLM`         | Docling Serve, VLM pipeline (calls a Qwen endpoint)   |
+| `Docling-VLM`         | Docling Serve, VLM pipeline (calls vision-pool, now Glimmer) |
 
-Each VLM key above except `Qwen4-35B-Think` also has an `-FS` variant (e.g. `Qwen4-35B-FS`) that strips running
-headers/footers with Docling layout detection (Think's prompt already omits them). Qwen35-9B, Qwen35-122B and the Gemma4 models
+Each VLM key above except `Qwen4-35B-Think` also has an `-FS` variant (e.g. `Glimmer-1.5-30B-FS`) that strips running
+headers/footers with Docling layout detection. Qwen35-9B, Qwen35-122B and the Gemma4 models
 (12B, 26B, 31B, E4B) are still defined in the worker for reference but are no longer offered (2026-12-05);
 likewise DeepSeek-OCR, whose backend was removed from the gateway (2026-12-18).
 

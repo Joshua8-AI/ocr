@@ -39,16 +39,24 @@ MODEL_HF_IDS = {
     "Qwen35-9B-FS": "qwen3.5:9b",  # 9B + Docling furniture-strip (see FURNITURE_STRIP_MODELS)
     "Qwen35-122B": "qwen3.5-122b",
     "Qwen35-122B-FS": "qwen3.5-122b",  # 122B + Docling furniture-strip (see FURNITURE_STRIP_MODELS)
-    # 2026-12-05: Qwen4-35B (Elise) via vision-pool replaced Qwen3.6-35B (qwen3.6-35b, retired).
-    "Qwen4-35B": "vision-pool",
+    # 2026-12-19: the fast Qwen servers were retired. vision-pool now serves Glimmer 1.5 30B and
+    # chat-big Mistral5-nano (below); the Qwen models are legacy options served by the old xeon
+    # llama.cpp router (Pascal GPU, one model loaded at a time; ~15-20 s/page warm, far more cold).
+    "Qwen4-35B": "qwen4-35b-xeon",
     # Same backend model as Qwen4-35B; post-processed to strip page furniture
     # (running headers/footers) via Docling layout detection. See FURNITURE_STRIP_MODELS.
-    "Qwen4-35B-FS": "vision-pool",
-    # Same model with low thinking + the 2026-12-05 optimised prompt (QWEN4_THINK_*).
-    "Qwen4-35B-Think": "vision-pool",
-    # Qwen3.8-Next-Flash = LiteLLM chat-big (2026-12-05); same tuned prompt, thinking off.
-    "Qwen38-Next-Flash": "chat-big",
-    "Qwen38-Next-Flash-FS": "chat-big",
+    "Qwen4-35B-FS": "qwen4-35b-xeon",
+    # Think on the xeon needs enable_thinking=true sent explicitly (its router preset defaults
+    # thinking off); see MODEL_SAMPLING.
+    "Qwen4-35B-Think": "qwen4-35b-xeon",
+    "Qwen38-Next-Flash": "qwen3.8-next-llamacpp",
+    "Qwen38-Next-Flash-FS": "qwen3.8-next-llamacpp",
+    # Glimmer 1.5 30B = LiteLLM vision-pool (2026-12-19); Qwen tuned prompt, reasoning off.
+    "Glimmer-1.5-30B": "vision-pool",
+    "Glimmer-1.5-30B-FS": "vision-pool",
+    # Mistral5-nano = LiteLLM chat-big (2026-12-19).
+    "Mistral5-Nano": "chat-big",
+    "Mistral5-Nano-FS": "chat-big",
     # Inkling 2 Mini = LiteLLM chat-dense (2026-12-05); own tuned prompt, reasoning off.
     "Inkling-2-Mini": "chat-dense",
     "Inkling-2-Mini-FS": "chat-dense",
@@ -212,6 +220,12 @@ QWEN4_THINK_USER_PROMPT = 'Extract all text from this image exactly as written. 
 MODEL_SYSTEM_PROMPTS = {
     "Inkling-2-Mini": INKLING_SYSTEM_PROMPT,
     "Inkling-2-Mini-FS": INKLING_SYSTEM_PROMPT,
+    # Glimmer: the Qwen4-Think (opt2) prompt; olmOCR-bench 2026-12-19 78.9% vs 76.3% with the
+    # QWEN36 prompt (math 86.5 vs 61.5, tables 81.3 vs 88.6).
+    "Glimmer-1.5-30B": QWEN4_THINK_SYSTEM_PROMPT,
+    "Glimmer-1.5-30B-FS": QWEN4_THINK_SYSTEM_PROMPT,
+    "Mistral5-Nano": QWEN4_THINK_SYSTEM_PROMPT,  # 77.5% vs 76.4% with QWEN36 (math 83.5 vs 59.5)
+    "Mistral5-Nano-FS": QWEN4_THINK_SYSTEM_PROMPT,
     "Qwen4-35B": QWEN36_SYSTEM_PROMPT,
     "Qwen4-35B-FS": QWEN36_SYSTEM_PROMPT,
     "Qwen4-35B-Think": QWEN4_THINK_SYSTEM_PROMPT,
@@ -225,6 +239,10 @@ MODEL_SYSTEM_PROMPTS = {
 MODEL_USER_PROMPTS = {
     "Inkling-2-Mini": INKLING_USER_PROMPT,
     "Inkling-2-Mini-FS": INKLING_USER_PROMPT,
+    "Glimmer-1.5-30B": QWEN4_THINK_USER_PROMPT,
+    "Glimmer-1.5-30B-FS": QWEN4_THINK_USER_PROMPT,
+    "Mistral5-Nano": QWEN4_THINK_USER_PROMPT,
+    "Mistral5-Nano-FS": QWEN4_THINK_USER_PROMPT,
     "Qwen4-35B": QWEN36_USER_PROMPT,
     "Qwen4-35B-FS": QWEN36_USER_PROMPT,
     "Qwen4-35B-Think": QWEN4_THINK_USER_PROMPT,
@@ -246,13 +264,25 @@ MODEL_SAMPLING = {
     },
     # Greedy decoding scored higher and removed the run-to-run variance seen at
     # temp 0.1 (olmOCR-bench tuning, 2026-05-23).
-    "Qwen4-35B": {"temperature": 0.0},
-    "Qwen4-35B-FS": {"temperature": 0.0},
+    # Legacy Qwen on the xeon/Pascal router: allow 10 min a page (the gateway's own limit is 600 s;
+    # the default 120 s client timeout is shorter than one cold-loaded page).
+    "Qwen4-35B": {"temperature": 0.0, "timeout": 600},
+    "Qwen4-35B-FS": {"temperature": 0.0, "timeout": 600},
     # Low thinking; if a page runs out of tokens or comes back empty, retry once with thinking off.
-    "Qwen4-35B-Think": {"temperature": 0.0, "max_tokens": 16384, "extra_body": {"reasoning_effort": "low"},
-                        "retry_body": {"reasoning_effort": "none"}},
-    "Qwen38-Next-Flash": {"temperature": 0.0, "extra_body": {"chat_template_kwargs": {"enable_thinking": False}}},
-    "Qwen38-Next-Flash-FS": {"temperature": 0.0, "extra_body": {"chat_template_kwargs": {"enable_thinking": False}}},
+    # The xeon preset defaults enable_thinking=false and the template rejects reasoning_effort next
+    # to it, so thinking is switched on explicitly and the retry drops reasoning_effort.
+    "Qwen4-35B-Think": {"temperature": 0.0, "max_tokens": 16384, "timeout": 600,
+                        "extra_body": {"reasoning_effort": "low", "chat_template_kwargs": {"enable_thinking": True}},
+                        "retry_body": {"reasoning_effort": None, "chat_template_kwargs": {"enable_thinking": False}}},
+    "Qwen38-Next-Flash": {"temperature": 0.0, "timeout": 600, "extra_body": {"chat_template_kwargs": {"enable_thinking": False}}},
+    "Qwen38-Next-Flash-FS": {"temperature": 0.0, "timeout": 600, "extra_body": {"chat_template_kwargs": {"enable_thinking": False}}},
+    # Glimmer thinks briefly by default; reasoning_effort none switches it off.
+    "Glimmer-1.5-30B": {"temperature": 0.0, "extra_body": {"reasoning_effort": "none"}},
+    "Glimmer-1.5-30B-FS": {"temperature": 0.0, "extra_body": {"reasoning_effort": "none"}},
+    # Mistral5-nano's reasoning cannot be switched off; "low" scored best (olmOCR-bench 2026-12-19:
+    # 77.5% vs 70.2% at its default effort) and roughly halves the reasoning tokens.
+    "Mistral5-Nano": {"temperature": 0.0, "extra_body": {"reasoning_effort": "low"}},
+    "Mistral5-Nano-FS": {"temperature": 0.0, "extra_body": {"reasoning_effort": "low"}},
     "Inkling-2-Mini": {'temperature': 0.0, 'extra_body': {'reasoning_effort': 'none'}},
     "Inkling-2-Mini-FS": {'temperature': 0.0, 'extra_body': {'reasoning_effort': 'none'}},
     "Qwen35-9B": {"temperature": 0.0},
@@ -292,7 +322,7 @@ DOCLING_MODELS = {"Docling": False, "Docling-VLM": True}  # value = use_vlm flag
 # headers/footers using Docling's furniture detection (settings.docling_url).
 # These OCR exactly like their base model, then drop page furniture the prompt
 # can't reliably suppress. olmOCR-bench: Qwen3.6-35B 72.3% -> 80.9% Overall.
-FURNITURE_STRIP_MODELS = {"Qwen4-35B-FS", "Qwen38-Next-Flash-FS", "Inkling-2-Mini-FS", "Qwen35-9B-FS", "Qwen35-122B-FS", "Tesseract-FS"}
+FURNITURE_STRIP_MODELS = {"Glimmer-1.5-30B-FS", "Mistral5-Nano-FS", "Qwen4-35B-FS", "Qwen38-Next-Flash-FS", "Inkling-2-Mini-FS", "Qwen35-9B-FS", "Qwen35-122B-FS", "Tesseract-FS"}
 
 
 def _resolve_model_id(model_name: str) -> str:
